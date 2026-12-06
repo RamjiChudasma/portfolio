@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { Geist_Mono } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { Navbar } from "@/components/navbar";
 import { BackToTop } from "@/components/ui/back-to-top";
+import { ThemeProvider } from "@/components/theme-provider";
+import { MotionProvider, ScrollProgressBar } from "@/components/ui/motion";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-space",
   subsets: ["latin"],
   display: "swap",
 });
@@ -18,29 +25,47 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dashrath Bhil — Backend Software Engineer",
+  title: "Ramji Chudasma — MERN Stack & AI Software Engineer",
   description:
-    "Backend Software Engineer building scalable multi-tenant platforms, quote engines, RBAC systems, and production workflows for CRM, finance, and operational applications.",
+    "MERN Stack Developer with 3 years of experience building scalable SaaS platforms, AI/LLM applications (OpenAI, LangChain, LangGraph, LangSmith, RAG), Electron desktop clients, and SEO-optimized web apps using React.js, Next.js, Node.js, TypeScript, and NestJS.",
   keywords: [
-    "backend software engineer",
+    "MERN Stack Developer",
+    "Frontend Developer",
+    "React.js",
+    "Next.js",
+    "TypeScript",
     "Node.js",
-    "systems design",
-    "multi-tenant architecture",
-    "RBAC",
-    "production systems",
-    "API development",
-    "PostgreSQL",
-    "Redis",
+    "NestJS",
+    "OpenAI API",
+    "LangChain",
+    "LangGraph",
+    "LangSmith",
+    "RAG",
+    "Electron.js",
+    "Technical SEO",
+    "Tailwind CSS",
+    "Socket.IO",
   ],
-  authors: [{ name: "Dashrath Bhil" }],
+  authors: [{ name: "Ramji Chudasma" }],
   openGraph: {
     type: "website",
-    title: "Dashrath Bhil — Backend Software Engineer",
+    title: "Ramji Chudasma — MERN Stack & AI Software Engineer",
     description:
-      "Backend Software Engineer building scalable multi-tenant platforms, RBAC systems, and production workflows.",
-    siteName: "Dashrath Bhil",
+      "MERN Stack Developer building scalable SaaS platforms, AI assistants, and high-performance web applications.",
+    siteName: "Ramji Chudasma",
   },
 };
+
+const themeInitScript = `
+  (function() {
+    try {
+      var t = localStorage.getItem('portfolio-theme');
+      var resolved = (t === 'light' || t === 'dark') ? t : 'dark';
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.classList.toggle('dark', resolved === 'dark');
+    } catch (e) {}
+  })();
+`;
 
 export default function RootLayout({
   children,
@@ -50,26 +75,36 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased overflow-x-hidden`}
+      suppressHydrationWarning
+      className={`${inter.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased overflow-x-clip`}
     >
-      <body className="min-h-full flex flex-col bg-bg-primary text-text-primary font-sans overflow-x-hidden w-full max-w-[100vw]">
-        {/* Background grid — spans full page */}
-        <div className="fixed inset-0 bg-grid bg-grid-fade pointer-events-none z-0" />
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg-primary text-text-primary font-sans overflow-x-clip w-full">
+        <ThemeProvider>
+          <MotionProvider>
+            <ScrollProgressBar />
 
-        {/* Noise texture — spans full page */}
-        <div className="fixed inset-0 bg-noise pointer-events-none z-0" />
+            {/* Background grid — spans full page */}
+            <div className="fixed inset-0 bg-grid bg-grid-fade pointer-events-none z-0" />
 
-        {/* Top accent glow */}
-        <div className="accent-glow" />
+            {/* Noise texture — spans full page */}
+            <div className="fixed inset-0 bg-noise pointer-events-none z-0" />
 
-        {/* Navbar */}
-        <Navbar />
+            {/* Top accent glow */}
+            <div className="accent-glow" />
 
-        {/* Page content */}
-        <main className="relative z-10 flex-1">{children}</main>
+            {/* Navbar */}
+            <Navbar />
 
-        {/* Back to top */}
-        <BackToTop />
+            {/* Page content */}
+            <main className="relative z-10 flex-1">{children}</main>
+
+            {/* Back to top */}
+            <BackToTop />
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

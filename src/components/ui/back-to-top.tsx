@@ -7,7 +7,7 @@ export function BackToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 300);
+    const onScroll = () => setVisible(window.scrollY > 320);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -27,18 +27,17 @@ export function BackToTop() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.75, y: 12 }}
           transition={{ type: "spring", stiffness: 280, damping: 22 }}
-          whileHover={{ scale: 1.1 }}
+          whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
-          className="fixed bottom-6 right-6 z-50 w-10 h-10 rounded-full flex items-center justify-center
-                     bg-bg-elevated border border-border-secondary/60
-                     text-text-secondary hover:text-text-primary
-                     shadow-lg shadow-black/30
-                     hover:border-border-primary hover:bg-bg-secondary
+          className="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-xl flex items-center justify-center
+                     bg-bg-elevated/90 backdrop-blur-md border border-border-secondary
+                     text-text-secondary hover:text-accent hover:border-border-hover
+                     shadow-[var(--shadow-md)]
                      transition-colors duration-200 cursor-pointer"
         >
           <svg
-            width="16"
-            height="16"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

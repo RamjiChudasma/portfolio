@@ -8,6 +8,7 @@ interface CardProps {
   padding?: "none" | "sm" | "md" | "lg";
   as?: React.ElementType;
   id?: string;
+  onClick?: () => void;
 }
 
 const variantStyles = {
@@ -45,10 +46,12 @@ export function Card({
   padding = "md",
   as: Component = "div",
   id,
+  onClick,
 }: CardProps) {
   return (
     <Component
       id={id}
+      onClick={onClick}
       className={clsx(
         "rounded-xl transition-all duration-200",
         variantStyles[variant],

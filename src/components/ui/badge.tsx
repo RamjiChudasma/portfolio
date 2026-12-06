@@ -7,9 +7,9 @@ interface BadgeProps {
 }
 
 const variantStyles = {
-  default: "bg-bg-elevated text-text-secondary border border-border-primary",
-  accent: "bg-accent-subtle text-accent border border-accent/20",
-  outline: "bg-transparent text-text-secondary border border-border-primary",
+  default: "bg-bg-tertiary text-text-secondary border border-border-primary",
+  accent: "bg-accent-subtle text-accent border border-accent-border",
+  outline: "bg-transparent text-text-secondary border border-border-secondary",
 } as const;
 
 export function Badge({ children, variant = "default", className }: BadgeProps) {

@@ -1,40 +1,44 @@
-# Dashrath Bhil Portfolio
+# Ramji Chudasma Portfolio
 
-Professional portfolio showcasing enterprise business platforms, backend architectures, workflow automation systems, and operational software solutions.
+Professional portfolio showcasing frontend web platforms, responsive UI component libraries, real-time client-side applications, and state management solutions.
 
 ## Technologies
 
+* React.js
 * Next.js
 * TypeScript
+* JavaScript (ES6+)
 * Tailwind CSS
-* React
+* Redux
+* Electron.js
+* Socket.IO
+* Node.js
 * Nodemailer
-* Brevo SMTP
 
 ## Featured Projects
 
-### AMSL Broker Platform
+### Room Booking Web Application
 
-Utility brokerage software supporting quotation workflows, contract management, commission tracking, supplier pricing matrices, and customer lifecycle management.
+A booking platform featuring real-time room availability, calendar integration, and automated email confirmation workflows.
 
-### AUC Debt Recovery System
+### Project Management System (PMS)
 
-Debt recovery platform featuring account assignment, site visit execution, payment tracking, recovery workflows, and operational reporting.
+A workspace management application with interactive kanban boards, task assignments, progress tracking, and file sharing.
 
-### TRK Finance Software
+### Desktop Communication Application
 
-Loan management platform supporting customer onboarding, document verification, EMI tracking, investor allocation, repayment management, and financial reporting.
+A cross-platform desktop application for real-time VoIP calling, chat messaging, and system tray notifications.
 
-### Accounting Management System
+### AI Chatbot Platform
 
-Accounting software for inventory management, supplier purchasing, invoicing, reconciliation, and financial record keeping.
+An intelligent conversational agent workspace with custom prompt engineering, streaming chat responses, and history search.
 
 ## Features
 
-* Interactive project case studies
-* Workflow-driven product showcases
-* Architecture and system design section
-* Responsive design
+* Interactive showcase components
+* Mobile-first responsive layouts
+* Client-side optimization and audits
+* Real-time socket visual logs
 * Dark mode interface
 * Contact form integration
 * Production-ready deployment
@@ -67,6 +71,6 @@ npm start
 
 ## Author
 
-Dashrath Bhil
+Ramji Chudasma
 
-Backend Software Engineer specializing in business operations platforms, workflow automation, database architecture, and enterprise software systems.
+Frontend Developer with 2.3 years of experience building scalable web applications using React.js, Next.js, and TypeScript. Skilled in developing responsive UI components, integrating RESTful APIs, and optimizing performance.

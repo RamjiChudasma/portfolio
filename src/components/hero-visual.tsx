@@ -1,428 +1,349 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
-const products = [
+interface SystemTab {
+  id: string;
+  label: string;
+  title: string;
+  subtitle: string;
+  metric: string;
+  metricLabel: string;
+  desc: string;
+  stack: string[];
+  pipeline: string[];
+  codeLine: string;
+  accentHex: string;
+  badgeClass: string;
+}
+
+const systemTabs: SystemTab[] = [
   {
-    id: "amsl",
-    title: "AMSL",
-    subtitle: "Utility Brokerage Platform",
-    desc: "Energy contract pricing, broker management, and utility procurement.",
-    capabilities: ["Contract Pricing", "Utility Quotes", "Commission Engine", "Broker Management"],
-    workflow: ["Quote", "Contract", "Commission"],
-    color: "from-blue-600/20 via-blue-500/5 to-bg-elevated/95",
-    glow: "shadow-[0_0_40px_rgba(59,130,246,0.22)]",
-    borderColor: "border-blue-500/35",
-    accentColor: "text-blue-400",
-    badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    accentHex: "#60a5fa",
-    borderColorHex: "rgba(59, 130, 246, 0.35)",
-    glowColorHex: "rgba(59, 130, 246, 0.22)",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-    )
+    id: "ai-saas",
+    label: "AI SaaS",
+    title: "MyChatBuddy AI Engine",
+    subtitle: "LangChain RAG, LangGraph & LangSmith",
+    metric: "24/7",
+    metricLabel: "Autonomous RAG",
+    desc: "Builds RAG pipelines with LangChain & OpenAI, multi-step LangGraph agent workflows, and LangSmith tracing, delivered via a single-script JS widget with Razorpay billing.",
+    stack: ["Next.js", "LangChain", "LangGraph", "LangSmith"],
+    pipeline: ["Crawl Docs", "RAG Vector", "Agent Flow", "Live Widget"],
+    codeLine: "window.AIWidget.init({ tenant: 'enterprise', rag: true })",
+    accentHex: "#10b981",
+    badgeClass:
+      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
   },
   {
-    id: "auc",
-    title: "AUC",
-    subtitle: "Debt Recovery CRM",
-    desc: "Postcode-based assignments, site visit forms, and recovery tracking.",
-    capabilities: ["Assignment", "Site Visits", "Payment Tracking", "Recovery Workflow"],
-    workflow: ["Case Assignment", "Site Visit", "Recovery Outcome"],
-    color: "from-rose-600/20 via-rose-500/5 to-bg-elevated/95",
-    glow: "shadow-[0_0_40px_rgba(244,63,94,0.22)]",
-    borderColor: "border-rose-500/35",
-    accentColor: "text-rose-400",
-    badgeColor: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-    accentHex: "#f43f5e",
-    borderColorHex: "rgba(244, 63, 94, 0.35)",
-    glowColorHex: "rgba(244, 63, 94, 0.22)",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-      </svg>
-    )
+    id: "pms",
+    label: "Enterprise PMS",
+    title: "Workspace & Payroll Suite",
+    subtitle: "Kanban, RBAC & Real-Time Channels",
+    metric: "50+",
+    metricLabel: "Concurrent Users",
+    desc: "Unifies drag-and-drop sprint boards, Socket.IO messaging, multi-tier RBAC governance, automated payroll engines, and one-click Git access revocation.",
+    stack: ["React.js", "Socket.IO", "Redux Toolkit", "MongoDB"],
+    pipeline: ["Kanban Sync", "WS Broadcast", "RBAC Guard", "Payroll Run"],
+    codeLine:
+      "socket.to(projectRoom).emit('board:update', { status: 'Verified' })",
+    accentHex: "#6366f1",
+    badgeClass:
+      "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/25",
   },
   {
-    id: "trk",
-    title: "TRK",
-    subtitle: "Loan Management System",
-    desc: "Onboarding flow, business loan tracking, and investor matching.",
-    capabilities: ["Customer Onboarding", "Loan Processing", "EMI Tracking", "Investor Allocation"],
-    workflow: ["Application", "Approval", "EMI", "Returns"],
-    color: "from-emerald-600/20 via-emerald-500/5 to-bg-elevated/95",
-    glow: "shadow-[0_0_40px_rgba(16,185,129,0.22)]",
-    borderColor: "border-emerald-500/35",
-    accentColor: "text-emerald-400",
-    badgeColor: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    accentHex: "#34d399",
-    borderColorHex: "rgba(16, 185, 129, 0.35)",
-    glowColorHex: "rgba(16, 185, 129, 0.22)",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M12 16v1" />
-      </svg>
-    )
+    id: "desktop",
+    label: "Desktop SIP",
+    title: "Electron Softphone Client",
+    subtitle: "Low-Latency VoIP & Native Presence",
+    metric: "<40ms",
+    metricLabel: "Signal Latency",
+    desc: "Cross-platform desktop client powered by Electron.js, SIP.js, and WebSockets for audio/video calling, hardware audio routing, and OS notifications.",
+    stack: ["Electron.js", "SIP.js", "WebSockets", "TypeScript"],
+    pipeline: ["SIP Register", "ICE Media", "Call Session", "Sync Logs"],
+    codeLine:
+      "sipSession.invite({ audio: true, video: true, iceRestart: true })",
+    accentHex: "#f59e0b",
+    badgeClass:
+      "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25",
   },
   {
-    id: "accounting",
-    title: "Accounting",
-    subtitle: "Financial Operations",
-    desc: "Double-entry bookkeeping, purchase orders, and supplier reconciliation.",
-    capabilities: ["Inventory", "Purchasing", "Invoices", "Reconciliation"],
-    workflow: ["Purchase Order", "Invoice", "Payment", "Ledger"],
-    color: "from-amber-600/20 via-amber-500/5 to-bg-elevated/95",
-    glow: "shadow-[0_0_40px_rgba(245,158,11,0.22)]",
-    borderColor: "border-amber-500/35",
-    accentColor: "text-amber-400",
-    badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    accentHex: "#fbbf24",
-    borderColorHex: "rgba(245, 158, 11, 0.35)",
-    glowColorHex: "rgba(245, 158, 11, 0.22)",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-      </svg>
-    )
-  }
+    id: "seo",
+    label: "Technical SEO",
+    title: "Next.js SSR Architecture",
+    subtitle: "Core Web Vitals & Schema Markup",
+    metric: "100%",
+    metricLabel: "Lighthouse SEO",
+    desc: "Server-rendered corporate platform engineered with JSON-LD structured data, dynamic OpenGraph cards, canonical routing, and sub-second LCP.",
+    stack: ["Next.js SSR", "TypeScript", "JSON-LD", "Tailwind CSS"],
+    pipeline: ["SSR Render", "Schema Inject", "Edge Cache", "100% Vitals"],
+    codeLine: "export const metadata: Metadata = { alternates: { canonical } }",
+    accentHex: "#06b6d4",
+    badgeClass:
+      "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/25",
+  },
 ];
-
-const backgroundParticles = [
-  { id: 1, size: 3, x: 15, y: 20, duration: 18, delay: -2, color: 'rgba(59,130,246,0.25)' },
-  { id: 2, size: 4, x: 75, y: 15, duration: 22, delay: -5, color: 'rgba(244,63,94,0.25)' },
-  { id: 3, size: 5, x: 45, y: 80, duration: 15, delay: -8, color: 'rgba(16,185,129,0.25)' },
-  { id: 4, size: 3, x: 85, y: 70, duration: 20, delay: -4, color: 'rgba(245,158,11,0.25)' },
-  { id: 5, size: 4, x: 25, y: 60, duration: 17, delay: -1, color: 'rgba(59,130,246,0.25)' },
-  { id: 6, size: 5, x: 60, y: 40, duration: 25, delay: -12, color: 'rgba(244,63,94,0.25)' },
-  { id: 7, size: 3, x: 10, y: 85, duration: 14, delay: -3, color: 'rgba(16,185,129,0.25)' },
-  { id: 8, size: 4, x: 90, y: 30, duration: 19, delay: -6, color: 'rgba(245,158,11,0.25)' },
-  { id: 9, size: 3, x: 50, y: 10, duration: 21, delay: -9, color: 'rgba(59,130,246,0.25)' },
-  { id: 10, size: 5, x: 30, y: 35, duration: 16, delay: -7, color: 'rgba(16,185,129,0.25)' },
-  { id: 11, size: 4, x: 70, y: 85, duration: 24, delay: -10, color: 'rgba(244,63,94,0.25)' },
-  { id: 12, size: 3, x: 80, y: 55, duration: 18, delay: -11, color: 'rgba(245,158,11,0.25)' },
-];
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.15
-    }
-  }
-};
-
-const chipVariants = {
-  hidden: { opacity: 0, scale: 0.85, y: 6 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring" as const,
-      stiffness: 280,
-      damping: 18
-    }
-  }
-};
 
 export function HeroVisual() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [workflowStep, setWorkflowStep] = useState(0);
+  const [step, setStep] = useState(0);
 
-  const activeProduct = products[activeIndex];
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [3.5, -3.5]), {
+    stiffness: 180,
+    damping: 22,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-3.5, 3.5]), {
+    stiffness: 180,
+    damping: 22,
+  });
 
-  // Handle active product auto-rotation
-  useEffect(() => {
-    if (isPaused) return;
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % products.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [isPaused]);
+  const active = systemTabs[activeIndex];
 
-  // Handle workflow timeline progression inside active card
-  useEffect(() => {
-    setWorkflowStep(0);
-    const totalSteps = activeProduct.workflow.length;
-    const stepDuration = 4200 / (totalSteps - 1);
+  const handleSelectTab = (idx: number) => {
+    setActiveIndex(idx);
+    setStep(0);
+  };
 
-    const interval = setInterval(() => {
-      setWorkflowStep((prev) => {
-        if (prev < totalSteps - 1) {
-          return prev + 1;
-        }
-        return prev;
-      });
-    }, stepDuration);
-
-    return () => clearInterval(interval);
-  }, [activeIndex, activeProduct.workflow.length]);
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
 
   const handleMouseLeave = () => {
     setIsPaused(false);
+    mouseX.set(0);
+    mouseY.set(0);
   };
 
-  // Calculate percentage dynamically based on step index
-  const progressPercent = activeProduct.workflow.length > 1
-    ? (workflowStep / (activeProduct.workflow.length - 1)) * 100
-    : 100;
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % systemTabs.length);
+      setStep(0);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  useEffect(() => {
+    const total = active.pipeline.length;
+    const timer = setInterval(() => {
+      setStep((prev) => (prev < total - 1 ? prev + 1 : prev));
+    }, 1150);
+    return () => clearInterval(timer);
+  }, [activeIndex, active.pipeline.length]);
 
   return (
-    <div 
-      className="relative w-full flex flex-col items-center justify-center p-2 font-sans overflow-visible select-none"
-      onMouseLeave={handleMouseLeave}
+    <div
+      className="relative w-full max-w-[560px] mx-auto select-none [perspective:1200px]"
       onMouseEnter={() => setIsPaused(true)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
-      {/* CSS Hardware-Accelerated floating keyframes for butter-smooth animation */}
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes compositor-float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-7px); }
-        }
-        .animate-compositor-float {
-          animation: compositor-float 6s ease-in-out infinite;
-          will-change: transform;
-        }
-      `}} />
-
-      {/* Ambient Grid Accent Background */}
-      <div className="absolute -inset-10 bg-[linear-gradient(rgba(255,255,255,0.008)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.008)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none z-0"></div>
-      
-      {/* Dynamic Light Beams and Glow effects behind the card */}
-      <div 
-        className="absolute top-1/4 left-1/4 w-80 h-80 rounded-full blur-[120px] pointer-events-none transition-colors duration-1000 z-0 animate-pulse-slow"
+      {/* Dynamic Ambient Halo */}
+      <motion.div
+        animate={{ scale: [1, 1.06, 1], opacity: [0.24, 0.34, 0.24] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute -inset-6 rounded-3xl blur-3xl pointer-events-none transition-colors duration-700"
         style={{
-          background: `radial-gradient(circle, ${activeProduct.accentHex}15 0%, transparent 70%)`
+          background: `radial-gradient(circle at 50% 45%, ${active.accentHex}38 0%, transparent 70%)`,
         }}
-      ></div>
-      <div 
-        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full blur-[120px] pointer-events-none transition-colors duration-1000 z-0 animate-pulse-slow"
-        style={{
-          background: `radial-gradient(circle, ${activeProduct.accentHex}10 0%, transparent 70%)`
-        }}
-      ></div>
+      />
 
-      {/* Floating Data Particles */}
-      {backgroundParticles.map((particle) => (
-        <motion.div
-          key={particle.id}
-          className="absolute rounded-full blur-[0.5px] pointer-events-none z-0"
-          style={{
-            width: particle.size,
-            height: particle.size,
-            backgroundColor: particle.color,
-            left: `${particle.x}%`,
-            top: `${particle.y}%`,
-          }}
-          animate={{
-            x: [0, Math.random() * 50 - 25, Math.random() * 50 - 25, 0],
-            y: [0, Math.random() * 50 - 25, Math.random() * 50 - 25, 0],
-            opacity: [0.15, 0.55, 0.25, 0.15]
-          }}
-          transition={{
-            duration: particle.duration,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: particle.delay
-          }}
-        />
-      ))}
-
-      {/* Card Content Wrap */}
-      <div className="relative w-full flex-1 flex flex-col items-center justify-center gap-7 sm:gap-9 z-10 py-6">
-        
-        {/* Hover scale + float wrapper */}
-        <motion.div
-          whileHover={{ scale: 1.025 }}
-          transition={{ type: "spring", stiffness: 180, damping: 22 }}
-          className="w-full flex justify-center items-center"
-        >
-          {/* Subtle GPU Compositor Floating Movement */}
-          <div className="w-full flex justify-center animate-compositor-float">
-            
-            {/* The Active Platform Card - Stable Height (h-[390px] sm:h-[430px]) keeps indicators completely static */}
-            <motion.div
-              layout
-              transition={{
-                type: "spring",
-                stiffness: 240,
-                damping: 26
-              }}
-              className={`p-6 sm:p-8 rounded-3xl border transition-all duration-500 flex flex-col justify-between w-full max-w-full sm:max-w-[420px] h-[410px] sm:h-[430px] bg-gradient-to-br ${activeProduct.color} ${activeProduct.borderColor} ${activeProduct.glow}`}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeIndex}
-                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                  transition={{ duration: 0.3, ease: "easeInOut" }}
-                  className="h-full flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Card Header */}
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="p-2.5 rounded-xl border bg-bg-primary border-border-secondary shadow-md">
-                        <span className={activeProduct.accentColor}>
-                          {activeProduct.icon}
-                        </span>
-                      </div>
-                      <span className={`text-[10.5px] font-mono font-bold uppercase tracking-wider ${activeProduct.accentColor}`}>
-                        {activeProduct.id.toUpperCase()}
-                      </span>
-                    </div>
-
-                    {/* Title and Subtitle */}
-                    <h3 className="text-[16px] sm:text-[18px] font-bold text-text-primary tracking-tight">
-                      {activeProduct.title}
-                    </h3>
-                    <p className={`text-[11.5px] sm:text-[12.5px] font-semibold uppercase tracking-wider mt-0.5 ${activeProduct.accentColor}`}>
-                      {activeProduct.subtitle}
-                    </p>
-
-                    {/* Description */}
-                    <p className="mt-3.5 text-[12.5px] sm:text-[13.5px] text-text-secondary leading-normal font-normal">
-                      {activeProduct.desc}
-                    </p>
-                  </div>
-
-                  <div>
-                    {/* Capability Chips (Sequential Animation) */}
-                    <motion.div
-                      variants={containerVariants}
-                      initial="hidden"
-                      animate="visible"
-                      className="flex flex-wrap gap-2 mt-4.5 pt-4.5 border-t border-border-secondary/20"
-                    >
-                      {activeProduct.capabilities.map((cap) => (
-                        <motion.span 
-                          key={cap}
-                          variants={chipVariants}
-                          className={`text-[9.5px] sm:text-[10px] font-bold px-2.5 py-1 rounded-full border ${activeProduct.badgeColor}`}
-                        >
-                          {cap}
-                        </motion.span>
-                      ))}
-                    </motion.div>
-
-                    {/* Precise Inline Workflow Timeline */}
-                    <div className="relative flex items-center justify-between w-full mt-6 mb-7 p-4 bg-bg-primary/60 border border-border-secondary/35 rounded-xl px-5 shadow-inner">
-                      {activeProduct.workflow.map((step, idx) => {
-                        const isCompleted = idx < workflowStep;
-                        const isActiveStep = idx === workflowStep;
-                        
-                        return (
-                          <React.Fragment key={step}>
-                            {/* Node bubble and its absolute centered label */}
-                            <div className="relative flex flex-col items-center z-10">
-                              {/* Circle Bubble bubble */}
-                              <motion.div
-                                className="w-5.5 h-5.5 rounded-full flex items-center justify-center border text-[9px] font-bold bg-bg-primary transition-all duration-300"
-                                animate={{
-                                  scale: isActiveStep ? 1.15 : 1.0,
-                                  borderColor: isCompleted || isActiveStep ? activeProduct.accentHex : "rgba(255, 255, 255, 0.15)",
-                                  boxShadow: isActiveStep 
-                                    ? `0 0 14px ${activeProduct.accentHex}` 
-                                    : isCompleted
-                                    ? `0 0 6px ${activeProduct.accentHex}80`
-                                    : "0 0 0px transparent",
-                                  color: isCompleted || isActiveStep ? activeProduct.accentHex : "rgba(255, 255, 255, 0.35)"
-                                }}
-                                transition={{ 
-                                  type: "spring" as const, 
-                                  stiffness: 220, 
-                                  damping: 20,
-                                  delay: isActiveStep ? 0.35 : 0 
-                                }}
-                              >
-                                {isCompleted ? (
-                                  <svg className="w-2.5 h-2.5 text-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="4">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                  </svg>
-                                ) : (
-                                  <span>{idx + 1}</span>
-                                )}
-                              </motion.div>
-                              
-                              {/* Absolute Positioned text label centered directly below node */}
-                              <div className="absolute top-7 left-1/2 -translate-x-1/2 w-[65px] sm:w-[80px] text-center">
-                                <span 
-                                  className="text-[8.5px] sm:text-[9.5px] font-bold tracking-wide leading-tight transition-colors duration-300 block"
-                                  style={{
-                                    color: isCompleted || isActiveStep ? 'var(--text-primary)' : 'rgba(255, 255, 255, 0.3)'
-                                  }}
-                                >
-                                  {step}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Connector Line: renders ONLY between adjacent node elements in flow */}
-                            {idx < activeProduct.workflow.length - 1 && (
-                              <div className="flex-1 h-[2px] bg-border-secondary/25 relative mx-2 rounded-full overflow-hidden z-0">
-                                <motion.div
-                                  className="h-full rounded-full"
-                                  style={{ backgroundColor: activeProduct.accentHex }}
-                                  initial={{ width: "0%" }}
-                                  animate={{ 
-                                    width: idx < workflowStep ? "100%" : "0%" 
-                                  }}
-                                  transition={{ 
-                                    type: "tween", 
-                                    ease: "easeInOut", 
-                                    duration: 0.95
-                                  }}
-                                />
-                              </div>
-                            )}
-                          </React.Fragment>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </motion.div>
+      {/* Main Window Shell with subtle 3D pointer tilt */}
+      <motion.div
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="relative rounded-2xl bg-bg-card backdrop-blur-xl border border-border-secondary shadow-[var(--shadow-lg)] overflow-hidden"
+      >
+        {/* Top Window Chrome */}
+        <div className="flex items-center justify-between px-4 py-3 bg-bg-chrome border-b border-border-primary">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+            <span className="ml-2 text-[11px] font-mono text-text-tertiary">
+              architecture.inspector
+            </span>
           </div>
-        </motion.div>
+          <div className="flex items-center gap-1.5 text-[10px] font-mono text-text-tertiary">
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ backgroundColor: active.accentHex }}
+            />
+            <span>{isPaused ? "PAUSED" : "LIVE"}</span>
+          </div>
+        </div>
 
-        {/* Platform Selector Indicators */}
-        <div className="flex items-center gap-1.5 p-1 bg-bg-elevated/45 border border-border-secondary/35 rounded-xl backdrop-blur-md relative z-10">
-          {products.map((prod, idx) => {
-            const isSelected = idx === activeIndex;
+        {/* Interactive Tab Switcher */}
+        <div className="flex items-center gap-1 p-2 bg-bg-secondary/60 border-b border-border-primary overflow-x-auto">
+          {systemTabs.map((tab, idx) => {
+            const selected = idx === activeIndex;
             return (
               <button
-                key={prod.id}
-                onClick={() => setActiveIndex(idx)}
-                className="relative px-4 py-2 rounded-lg text-[10.5px] sm:text-[11.5px] font-bold tracking-wider uppercase transition-colors duration-300 select-none outline-none cursor-pointer"
-                style={{
-                  color: isSelected ? 'var(--text-primary)' : 'rgba(255, 255, 255, 0.4)'
-                }}
+                key={tab.id}
+                type="button"
+                onClick={() => handleSelectTab(idx)}
+                className={`relative flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11.5px] font-mono font-medium transition-colors cursor-pointer ${
+                  selected
+                    ? "text-text-primary"
+                    : "text-text-tertiary hover:text-text-secondary"
+                }`}
               >
-                {isSelected && (
+                {selected && (
                   <motion.div
-                    layoutId="active-indicator-bg"
-                    className="absolute inset-0 rounded-lg border bg-white/5"
-                    style={{
-                      color: prod.accentHex,
-                      borderColor: `${prod.accentHex}40`
-                    }}
-                    transition={{ type: "spring", stiffness: 300, damping: 28 }}
+                    layoutId="hero-tab-bg"
+                    transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                    className="absolute inset-0 rounded-lg bg-bg-elevated border border-border-secondary shadow-sm"
                   />
                 )}
-                <span className="relative z-10">{prod.title}</span>
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
-        
-      </div>
+
+        {/* Body */}
+        <div className="p-5 sm:p-6 min-h-[340px] flex flex-col justify-between">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -12, filter: "blur(3px)" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col justify-between h-full space-y-5"
+            >
+              {/* Title + Metric Callout */}
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[10.5px] font-mono font-semibold border ${active.badgeClass}`}
+                  >
+                    {active.subtitle}
+                  </span>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-text-primary mt-2.5 tracking-tight">
+                    {active.title}
+                  </h3>
+                </div>
+
+                <div className="text-right shrink-0 px-3 py-2 rounded-xl bg-bg-tertiary/70 border border-border-primary">
+                  <div
+                    className="font-display text-lg sm:text-xl font-bold leading-none"
+                    style={{ color: active.accentHex }}
+                  >
+                    {active.metric}
+                  </div>
+                  <div className="text-[10px] font-mono text-text-tertiary mt-1">
+                    {active.metricLabel}
+                  </div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <p className="text-[13.5px] text-text-secondary leading-relaxed">
+                {active.desc}
+              </p>
+
+              {/* Code Snippet Strip */}
+              <div className="px-3.5 py-2.5 rounded-xl bg-bg-chrome border border-border-primary font-mono text-[11.5px] text-text-secondary flex items-center gap-2.5 overflow-x-auto">
+                <span className="text-accent select-none">&gt;_</span>
+                <code className="whitespace-nowrap text-text-primary/90">
+                  {active.codeLine}
+                </code>
+              </div>
+
+              {/* Stack Pills */}
+              <div className="flex flex-wrap gap-2">
+                {active.stack.map((tech, i) => (
+                  <motion.span
+                    key={tech}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.05 * i, duration: 0.25 }}
+                    className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-bg-tertiary text-text-secondary border border-border-primary"
+                  >
+                    {tech}
+                  </motion.span>
+                ))}
+              </div>
+
+              {/* Pipeline Progress */}
+              <div className="pt-3 border-t border-border-primary">
+                <div className="flex items-center justify-between gap-2">
+                  {active.pipeline.map((stage, idx) => {
+                    const isDone = idx < step;
+                    const isCurrent = idx === step;
+                    return (
+                      <React.Fragment key={stage}>
+                        <div className="flex flex-col items-center gap-1.5 min-w-[60px]">
+                          <motion.div
+                            animate={{
+                              scale: isCurrent ? 1.12 : 1,
+                            }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 300,
+                              damping: 20,
+                            }}
+                            className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold border transition-colors duration-300"
+                            style={{
+                              borderColor:
+                                isDone || isCurrent
+                                  ? active.accentHex
+                                  : "var(--border-secondary)",
+                              backgroundColor:
+                                isDone || isCurrent
+                                  ? `${active.accentHex}1f`
+                                  : "var(--bg-primary)",
+                              color:
+                                isDone || isCurrent
+                                  ? active.accentHex
+                                  : "var(--text-tertiary)",
+                              boxShadow: isCurrent
+                                ? `0 0 14px ${active.accentHex}55`
+                                : "none",
+                            }}
+                          >
+                            {isDone ? "✓" : idx + 1}
+                          </motion.div>
+                          <span
+                            className={`text-[10px] font-mono text-center leading-tight ${
+                              isDone || isCurrent
+                                ? "text-text-primary font-semibold"
+                                : "text-text-tertiary"
+                            }`}
+                          >
+                            {stage}
+                          </span>
+                        </div>
+                        {idx < active.pipeline.length - 1 && (
+                          <div className="flex-1 h-[2px] bg-border-primary rounded-full overflow-hidden -mt-4">
+                            <motion.div
+                              className="h-full rounded-full"
+                              style={{ backgroundColor: active.accentHex }}
+                              initial={{ width: "0%" }}
+                              animate={{ width: idx < step ? "100%" : "0%" }}
+                              transition={{ duration: 0.45, ease: "easeInOut" }}
+                            />
+                          </div>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
     </div>
   );
 }

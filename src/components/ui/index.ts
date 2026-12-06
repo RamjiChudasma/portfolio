@@ -4,3 +4,12 @@ export { Container } from "./container";
 export { Section, SectionHeader } from "./section";
 export { Badge } from "./badge";
 export { Divider } from "./divider";
+export {
+  MotionProvider,
+  ScrollProgressBar,
+  Reveal,
+  StaggerGrid,
+  StaggerItem,
+  SpotlightCard,
+  CountUpMetric,
+} from "./motion";

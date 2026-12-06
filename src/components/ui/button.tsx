@@ -15,32 +15,32 @@ const variantStyles = {
   primary: [
     "bg-accent text-white",
     "hover:bg-accent-hover",
-    "shadow-sm hover:shadow-md",
-    "border border-accent/50",
+    "shadow-[var(--shadow-accent)]",
+    "border border-accent/60",
   ].join(" "),
   secondary: [
-    "bg-bg-elevated text-text-primary",
-    "hover:bg-bg-surface",
-    "border border-border-primary",
+    "bg-bg-card text-text-primary backdrop-blur-md",
+    "hover:bg-bg-elevated",
+    "border border-border-secondary",
     "hover:border-border-hover",
   ].join(" "),
   ghost: [
     "bg-transparent text-text-secondary",
     "hover:text-text-primary",
-    "hover:bg-white/[0.04]",
+    "hover:bg-bg-tertiary/70",
   ].join(" "),
   outline: [
     "bg-transparent text-text-primary",
-    "border border-border-primary",
+    "border border-border-secondary",
     "hover:border-border-hover",
-    "hover:bg-white/[0.04]",
+    "hover:bg-bg-tertiary/50",
   ].join(" "),
 } as const;
 
 const sizeStyles = {
-  sm: "h-8 px-3 text-xs gap-1.5 rounded-md",
-  md: "h-10 px-4 text-sm gap-2 rounded-lg",
-  lg: "h-12 px-6 text-sm gap-2.5 rounded-lg",
+  sm: "h-8 px-3 text-xs gap-1.5 rounded-lg",
+  md: "h-10 px-4 text-sm gap-2 rounded-xl",
+  lg: "h-12 px-6 text-sm gap-2.5 rounded-xl",
 } as const;
 
 export function Button({
@@ -55,7 +55,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles = [
-    "inline-flex items-center justify-center font-medium",
+    "inline-flex items-center justify-center font-semibold",
     "transition-all duration-200",
     "cursor-pointer select-none",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary",
